@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SM Fansite</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background: linear-gradient(120deg,#fff0f5,#ffe4e1,#f5e6d3);
+  color:#333;
+}
+
+/* CONTAINER */
+.container{
+  text-align:center;
+  padding:40px 20px;
+}
+
+.hidden{display:none}
+
+/* LOGIN */
+.login{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(135deg,#ff9eb5,#f5e6d3);
+}
+
+.box{
+  background:white;
+  padding:35px;
+  border-radius:20px;
+  width:300px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.box h2{
+  margin-bottom:15px;
+  color:#ff6f91;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  margin:10px 0;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #eee;
+  outline:none;
+}
+
+input:focus{
+  border-color:#ff6f91;
+}
+
+/* TITLE */
+.title{
+  font-size:28px;
+  font-weight:700;
+  color:#ff6f91;
+  letter-spacing:2px;
+  margin-bottom:10px;
+  text-shadow:0 3px 10px rgba(255,111,145,0.4);
+}
+
+/* SEARCH */
+#search{
+  width:250px;
+  padding:10px;
+  border-radius:20px;
+  border:1px solid #ddd;
+  margin-top:10px;
+  outline:none;
+  transition:.3s;
+}
+
+#search:focus{
+  width:300px;
+  border-color:#ff6f91;
+  box-shadow:0 0 10px rgba(255,111,145,0.3);
+}
+
+/* BUTTON */
+button{
+  margin:5px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#ff8fa3;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#ff6f91;
+}
+
+/* GRID */
+.grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  justify-content:center;
+  margin-top:20px;
+}
+
+/* CARD */
+.card{
+  width:160px;
+  background:white;
+  padding:15px;
+  border-radius:15px;
+  cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,0.15);
+  transition:0.3s;
+  position:relative;
+}
+
+.card img{
+  width:100%;
+  border-radius:10px;
+}
+
+.card p{
+  margin-top:8px;
+  font-weight:600;
+  color:#ff6f91;
+}
+
+.card:hover{
+  transform:scale(1.05);
+}
+
+/* BADGE FAVORIT */
+.fav-badge{
+  position:absolute;
+  top:8px;
+  right:8px;
+  background:#ff6f91;
+  color:white;
+  font-size:12px;
+  padding:3px 7px;
+  border-radius:10px;
+}
+
+/* DETAIL */
+.detail-box{
+  background:white;
+  padding:20px;
+  border-radius:20px;
+  max-width:400px;
+  margin:auto;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.detail-box img{
+  width:100%;
+  border-radius:15px;
+}
+
+/* MEMBERS */
+.members{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin:10px 0;
+}
+
+.member{
+  background:#fff0f5;
+  padding:8px;
+  border-radius:8px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .card{width:45%}
+  .box{width:90%}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <div class="box">
+    <h2>Login</h2>
+    <input id="u" placeholder="Nama">
+    <input id="p" type="password" placeholder="Password">
+    <p id="err" style="color:red"></p>
+    <button onclick="login()">Masuk</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="container hidden">
+  <h2 class="title">SM ENTERTAINMENT</h2>
+
+  <input type="text" id="search" placeholder="Cari grup..." onkeyup="searchGroup()">
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- DETAIL -->
+<div id="detail" class="container hidden">
+  <div class="detail-box">
+    <img id="img">
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+    <div class="members" id="members"></div>
+
+    <div>
+      <button onclick="saveFav()">❤️ Favorit</button>
+      <button onclick="back()">Kembali</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const loginPage = document.getElementById("login");
+const homePage = document.getElementById("home");
+const detailPage = document.getElementById("detail");
+
+let currentGroup = "";
+
+/* DATA */
+let groups = {
+  nct127:{img:"127.jpg",desc:"boygrup besar.",members:["Taeyong","Mark","Jaehyun","Johnny","Yuta","Doyoung","Jungwoo","Haechan"]},
+  exo:{img:"exo.jpg",desc:"Boygroup legendaris SM.",members:["Suho","Kai","Chanyeol","Sehun"]},
+  riize:{img:"riize.jpg",desc:"Generasi baru SM.",members:["Shotaro","Sungchan","Anton","Wonbin","Sohee","Eunseok","Seunghan"]},
+  aespa:{img:"aespa.jpg",desc:"Futuristik.",members:["Karina","Winter","ningning","gisele"]},
+  "nct dream":{img:"dream.jpg",desc:"Boygroup besar.",members:["Jeno","Jaemin","Mark","Renjun","Haechan","Chenle","Jisung"]},
+  wayv:{img:"wayv (2).jpg",desc:"Boygroup besar.",members:["Ten","Winwin","Kun","Xiaojun","Yangyang","Hendery"]},
+  "nct wish":{img:"wish.jpg",desc:"Boygroup besar.",members:["Sion","Riku","Yushi","Sakuya","Jaehee","Ryo"]}
+};
+
+/* LOGIN */
+function login(){
+let user=document.getElementById("u").value;
+let pass=document.getElementById("p").value;
+let err=document.getElementById("err");
+
+if(user==""||pass==""){
+  err.innerText="Isi semua!";
+}
+else if(pass.length<4){
+  err.innerText="Password minimal 4!";
+}
+else{
+  loginPage.style.display="none";
+  homePage.classList.remove("hidden");
+  load();
+}
+}
+
+/* LOAD */
+function load(){
+let grid=document.getElementById("grid");
+let fav = JSON.parse(localStorage.getItem("fav")) || [];
+
+grid.innerHTML="";
+for(let g in groups){
+
+let badge = fav.includes(g) ? `<div class="fav-badge">❤️</div>` : "";
+
+grid.innerHTML+=`
+<div class="card" onclick="detail('${g}')">
+${badge}
+<img src="${groups[g].img}">
+<p>${g.toUpperCase()}</p>
+</div>`;
+}
+}
+
+/* SEARCH */
+function searchGroup(){
+let keyword=document.getElementById("search").value.toLowerCase();
+let cards=document.querySelectorAll(".card");
+
+cards.forEach(c=>{
+let text=c.innerText.toLowerCase();
+c.style.display = text.includes(keyword) ? "block" : "none";
+});
+}
+
+/* DETAIL */
+function detail(g){
+currentGroup = g;
+
+homePage.classList.add("hidden");
+detailPage.classList.remove("hidden");
+
+document.getElementById("title").innerText=g.toUpperCase();
+document.getElementById("desc").innerText=groups[g].desc;
+document.getElementById("img").src=groups[g].img;
+
+let members=document.getElementById("members");
+members.innerHTML="";
+groups[g].members.forEach(m=>{
+members.innerHTML+=`<div class="member">${m}</div>`;
+});
+}
+
+/* BACK */
+function back(){
+detailPage.classList.add("hidden");
+homePage.classList.remove("hidden");
+}
+
+/* FAVORIT */
+function saveFav(){
+let fav = JSON.parse(localStorage.getItem("fav")) || [];
+
+if(!fav.includes(currentGroup)){
+  fav.push(currentGroup);
+  localStorage.setItem("fav", JSON.stringify(fav));
+  alert("Ditambahkan ke favorit ❤️");
+}else{
+  alert("Sudah ada di favorit!");
+}
+load();
+}
+</script>
+
+</body>
+</html>
